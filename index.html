@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Muscle map · Sign in</title>
+<style id="gateStyle">
+:root{color-scheme:light dark;--bg:#f3f1ec;--surface:#fff;--ink:#15171c;--muted:#5d626c;--line:#d9d5cc;--accent:#d2391b;--err:#a3220c}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1014;--surface:#171a20;--ink:#eef0f3;--muted:#a0a6b1;--line:#2c313a;--accent:#ff6a45;--err:#ff8f73}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.card{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px 24px 22px}
+.mark{font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:15px;color:var(--accent);margin:0 0 14px}
+h1{font-size:24px;line-height:1.2;margin:0 0 6px}
+p{margin:0 0 14px;color:var(--muted)}
+p.plain{color:var(--ink)}
+form{display:grid;gap:12px;margin-top:4px}
+label{display:grid;gap:5px;font-size:14px;color:var(--muted)}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 12px;width:100%}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:9px;padding:10px 16px;font-weight:650}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:4px}
+.link{border:0;background:none;padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.msg{min-height:1.4em;font-size:14.5px;margin:0;color:var(--err)}
+.msg.ok{color:var(--muted)}
+.switch{margin:16px 0 0;font-size:15px}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:sp 0.9s linear infinite;margin:6px 0 14px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+code{font-size:.92em;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="card" id="gate" aria-live="polite">
+  <p class="mark">Muscle map</p>
+
+  <section id="s-loading"><div class="spin" aria-hidden="true"></div><p class="plain" id="loadText">Checking who you are…</p></section>
+
+  <section id="s-setup" hidden>
+    <h1>Almost there</h1>
+    <p class="plain">This site is not connected to its database yet.</p>
+    <p>If you are the owner: open <code>config.js</code> in the repository and paste your Supabase project URL and publishable key, then reload this page.</p>
+  </section>
+
+  <section id="s-auth" hidden>
+    <h1 id="authTitle">Sign in</h1>
+    <p id="authLead">Private training app. Sign in to continue.</p>
+    <form id="authForm" novalidate>
+      <label id="nameRow" hidden>Your name<input type="text" id="fName" autocomplete="name" maxlength="80"></label>
+      <label>Email<input type="email" id="fEmail" autocomplete="email" required></label>
+      <label>Password<input type="password" id="fPass" autocomplete="current-password" required minlength="8"></label>
+      <label id="noteRow" hidden>Message to the owner (optional)<input type="text" id="fNote" maxlength="200" autocomplete="off"></label>
+      <p class="msg" id="authMsg" role="alert"></p>
+      <div class="row"><button class="btn" type="submit" id="authBtn">Sign in</button><button class="link" type="button" id="forgot">Forgot password?</button></div>
+    </form>
+    <p class="switch"><span id="swText">No account yet?</span> <button class="link" type="button" id="swBtn">Create one</button></p>
+  </section>
+
+  <section id="s-recover" hidden>
+    <h1>Choose a new password</h1>
+    <form id="recForm" novalidate>
+      <label>New password<input type="password" id="rPass" autocomplete="new-password" minlength="8" required></label>
+      <p class="msg" id="recMsg" role="alert"></p>
+      <div class="row"><button class="btn" type="submit">Save password</button></div>
+    </form>
+  </section>
+
+  <section id="s-pending" hidden>
+    <h1>Waiting for approval</h1>
+    <p class="plain">Your account is created. The owner has to approve it before the app opens.</p>
+    <p>This page checks again by itself every few seconds. You can also close it and come back later.</p>
+    <div class="row"><button class="btn" type="button" id="recheck">Check now</button><button class="btn ghost" type="button" data-out>Sign out</button></div>
+  </section>
+
+  <section id="s-declined" hidden>
+    <h1>No access</h1>
+    <p class="plain">The owner has not given this account access to the app.</p>
+    <div class="row"><button class="btn ghost" type="button" data-out>Sign out</button></div>
+  </section>
+
+  <section id="s-error" hidden>
+    <h1>Something went wrong</h1>
+    <p class="plain" id="errText"></p>
+    <div class="row"><button class="btn" type="button" id="retry">Try again</button><button class="btn ghost" type="button" data-out id="errOut">Sign out</button></div>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id),STATES=["loading","setup","auth","recover","pending","declined","error"];
+const show=(s,text)=>{STATES.forEach(x=>{$("s-"+x).hidden=x!==s});if(s==="loading"&&text)$("loadText").textContent=text;if(s==="error")$("errText").textContent=text||""};
+const cfg=window.MM_CONFIG||{},ready=/^https:\/\/[a-z0-9.-]+$/i.test((cfg.url||"").replace(/\/+$/,""))&&typeof cfg.key==="string"&&cfg.key.length>20&&!/PASTE/.test(cfg.key);
+if(!ready||!window.supabase||!window.supabase.createClient){
+  if(ready)show("error","The sign-in service could not be loaded. Check your connection and reload the page.");else show("setup");
+  if($("retry"))$("retry").onclick=()=>location.reload();$("errOut").hidden=true;return}
+const sb=window.supabase.createClient(cfg.url.replace(/\/+$/,""),cfg.key);
+const CACHE="muscle-map-app",SIG="muscleMap.appSig",FILES=["app.html","body.js"];
+let mode="in",user=null,poll=0,recovering=false,mounted=false;
+
+/* ---------- words for the errors people actually meet ---------- */
+function say(e){const c=(e&&(e.code||e.error_code))||"",m=String((e&&e.message)||e||"");
+  if(c==="invalid_credentials"||/invalid login/i.test(m))return"Wrong email or password.";
+  if(c==="email_not_confirmed"||/not confirmed/i.test(m))return"Confirm your email first: open the message you were sent and press the link, then sign in.";
+  if(c==="user_already_exists"||c==="email_exists"||/already registered/i.test(m))return"That email already has an account. Sign in instead.";
+  if(c==="weak_password"||/password should/i.test(m))return"Choose a longer password, at least 8 characters.";
+  if(c==="email_address_not_authorized")return"This site cannot send email to that address yet. Tell the owner.";
+  if(c==="over_email_send_rate_limit"||c==="over_request_rate_limit"||/rate limit/i.test(m))return"Too many attempts. Wait a few minutes and try again.";
+  if(c==="signup_disabled")return"New accounts are switched off for this site. Ask the owner.";
+  if(/fetch|network/i.test(m))return"No connection to the sign-in service. Check your internet and try again.";
+  return m||"That did not work. Try again."}
+
+/* ---------- sign in, create account, forgotten password ---------- */
+function setMode(m){mode=m;const up=m==="up";$("authTitle").textContent=up?"Create your account":"Sign in";
+  $("authLead").textContent=up?"The owner approves each new account before the app opens.":"Private training app. Sign in to continue.";
+  $("nameRow").hidden=$("noteRow").hidden=!up;$("authBtn").textContent=up?"Create account":"Sign in";$("forgot").hidden=up;
+  $("fPass").autocomplete=up?"new-password":"current-password";$("swText").textContent=up?"Already have an account?":"No account yet?";$("swBtn").textContent=up?"Sign in":"Create one";msg("")}
+const msg=(t,ok)=>{const el=$("authMsg");el.textContent=t||"";el.classList.toggle("ok",!!ok)};
+$("swBtn").onclick=()=>setMode(mode==="up"?"in":"up");
+$("authForm").addEventListener("submit",async ev=>{ev.preventDefault();
+  const email=$("fEmail").value.trim(),password=$("fPass").value;
+  if(!/^\S+@\S+\.\S+$/.test(email))return msg("Enter your email address.");
+  if(password.length<8)return msg("The password needs at least 8 characters.");
+  const btn=$("authBtn");btn.disabled=true;msg("");
+  try{
+    if(mode==="up"){const name=$("fName").value.trim().slice(0,80),note=$("fNote").value.trim().slice(0,200);
+      if(!name){btn.disabled=false;return msg("Enter your name, so the owner knows who is asking.")}
+      const r=await sb.auth.signUp({email,password,options:{data:{name,note},emailRedirectTo:location.origin+location.pathname}});if(r.error)throw r.error;
+      if(r.data&&r.data.session)await enter(r.data.session.user);
+      else{setMode("in");msg("Account created. Check your inbox for a message to confirm your email, then sign in here.",true)}}
+    else{const r=await sb.auth.signInWithPassword({email,password});if(r.error)throw r.error;await enter(r.data.user)}
+  }catch(e){msg(say(e))}
+  btn.disabled=false});
+$("forgot").onclick=async()=>{const email=$("fEmail").value.trim();if(!/^\S+@\S+\.\S+$/.test(email))return msg("Type your email above first, then press this again.");
+  try{const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(r.error)throw r.error;msg("If that address has an account, a message with a reset link is on its way.",true)}catch(e){msg(say(e))}};
+$("recForm").addEventListener("submit",async ev=>{ev.preventDefault();const p=$("rPass").value,m=$("recMsg");if(p.length<8){m.textContent="The password needs at least 8 characters.";return}
+  try{const r=await sb.auth.updateUser({password:p});if(r.error)throw r.error;recovering=false;await enter(r.data.user)}catch(e){m.textContent=say(e)}});
+async function signOut(){clearInterval(poll);try{await sb.auth.signOut()}catch(e){}try{await caches.delete(CACHE)}catch(e){}try{localStorage.removeItem(SIG)}catch(e){}location.reload()}
+document.querySelectorAll("[data-out]").forEach(b=>b.onclick=signOut);
+$("retry").onclick=()=>location.reload();
+$("recheck").onclick=()=>{if(user)enter(user)};
+
+/* ---------- is this account approved? ---------- */
+async function enter(u){user=u;clearInterval(poll);if(recovering){show("recover");return}
+  show("loading","Checking your access…");
+  let r;try{r=await sb.from("profiles").select("id,email,name,status,is_owner").eq("id",u.id).maybeSingle()}catch(e){r={error:e}}
+  if(r.error)return show("error","Your account could not be checked. "+say(r.error));
+  const p=r.data;
+  if(!p)return show("error","This account has no profile yet. If you are the owner, run the setup script in Supabase and create your account again.");
+  if(p.status==="approved")return loadApp(u,p);
+  if(p.status==="declined")return show("declined");
+  show("pending");
+  poll=setInterval(async()=>{if(document.hidden)return;try{const q=await sb.from("profiles").select("id,email,name,status,is_owner").eq("id",u.id).maybeSingle();
+      if(q.data&&q.data.status==="approved"){clearInterval(poll);loadApp(u,q.data)}else if(q.data&&q.data.status==="declined"){clearInterval(poll);show("declined")}}catch(e){}},15000)}
+
+/* ---------- fetch the app from private storage (kept in this browser until the owner uploads a new version) ---------- */
+async function getFiles(){
+  let sig="";
+  try{const r=await sb.storage.from("app").list("",{limit:50});if(!r.error&&r.data){const parts=FILES.map(n=>{const f=r.data.find(x=>x.name===n);return f?[f.updated_at||f.created_at||"",f.metadata&&f.metadata.size||"",f.id||""].join(":"):""});if(parts.every(Boolean))sig=parts.join("|")}}catch(e){}
+  let cache=null;try{cache=await caches.open(CACHE)}catch(e){}
+  const url=n=>new URL("__app_cache__/"+n,location.href).href,out={};
+  let stored="";try{stored=localStorage.getItem(SIG)||""}catch(e){}
+  if(cache&&sig&&sig===stored){try{for(const n of FILES){const hit=await cache.match(url(n));if(!hit)throw 0;out[n]=await hit.text()}return out}catch(e){}}
+  for(const n of FILES){const r=await sb.storage.from("app").download(n);if(r.error||!r.data)throw new Error("missing:"+n);out[n]=await r.data.text()}
+  if(cache&&sig){try{for(const n of FILES)await cache.put(url(n),new Response(out[n],{headers:{"content-type":"text/plain;charset=utf-8"}}));localStorage.setItem(SIG,sig)}catch(e){}}
+  return out}
+async function loadApp(u,p){if(mounted)return;show("loading","Loading the app…");
+  let f;try{f=await getFiles()}catch(e){return show("error",p.is_owner?"The app files could not be loaded. Check that app.html and body.js are uploaded to the private storage bucket named “app” in Supabase, then try again.":"The app could not be loaded. Check your connection and try again, or tell the owner.")}
+  window.MM_STANDALONE={client:sb,user:{id:u.id,email:u.email||p.email||""},profile:p,signOut};
+  try{await mount(f["app.html"],f["body.js"])}catch(e){console.error(e);show("error","The app started but could not finish loading. Reload the page.")}}
+
+/* ---------- put the app's page in place of this one and run its scripts in order ---------- */
+function mount(html,bodyJs){mounted=true;
+  const doc=new DOMParser().parseFromString(html,"text/html"),scripts=[...doc.querySelectorAll("script")];scripts.forEach(s=>s.remove());
+  document.title=doc.title||"Muscle map";$("gateStyle").remove();
+  [...doc.head.children].forEach(n=>{if(n.tagName==="TITLE"||(n.tagName==="META"&&(n.hasAttribute("charset")||n.name==="viewport")))return;document.head.appendChild(document.importNode(n,true))});
+  [...doc.documentElement.attributes].forEach(a=>document.documentElement.setAttribute(a.name,a.value));
+  [...document.body.attributes].forEach(a=>document.body.removeAttribute(a.name));[...doc.body.attributes].forEach(a=>document.body.setAttribute(a.name,a.value));
+  document.body.replaceChildren(...[...doc.body.childNodes].map(n=>document.importNode(n,true)));
+  const run=s=>new Promise((res,rej)=>{const el=document.createElement("script"),src=s.getAttribute("src");
+    if(src&&/(^|\/)body\.js(\?|$)/.test(src)){el.textContent=bodyJs;document.body.appendChild(el);return res()}
+    if(src){el.src=src;el.onload=()=>res();el.onerror=()=>rej(new Error("script "+src));document.body.appendChild(el);return}
+    if(s.type)el.type=s.type;el.textContent=s.textContent;document.body.appendChild(el);res()});
+  return scripts.reduce((p,s)=>p.then(()=>run(s)),Promise.resolve())}
+
+/* ---------- start ---------- */
+sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY"&&!mounted){recovering=true;clearInterval(poll);show("recover")}});
+setMode("in");
+(async()=>{let s=null;try{const r=await sb.auth.getSession();s=r.data&&r.data.session}catch(e){}
+  if(recovering)return;if(s&&s.user)enter(s.user);else show("auth")})();
+})();
+</script>
+</body>
+</html>
